@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training Log">
+<meta name="theme-color" content="#15161a">
+<title>Training Log</title>
+<style>
+  :root {
+    --bg: #15161a;
+    --panel: #1e2025;
+    --panel-2: #26282e;
+    --border: #34363c;
+    --text: #eceef1;
+    --text-dim: #9a9da4;
+    --accent: #e2a33d;
+    --accent-dim: #6b5426;
+    --good: #6fae7a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { max-width: 480px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 14px 60px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 2px 16px;
+  }
+  .topbar button {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    width: 40px; height: 40px; border-radius: 10px; font-size: 18px;
+  }
+  .topbar button:disabled { opacity: 0.35; }
+  .datehead { text-align: center; }
+  .datehead .weekday { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .datehead .fulldate { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .worktype {
+    display: inline-block; margin: 10px auto 4px; padding: 5px 12px;
+    background: var(--accent-dim); color: var(--accent); border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+  }
+  .worktype-wrap { text-align: center; margin-bottom: 14px; }
+
+  .bw-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .bw-card label { font-size: 13px; color: var(--text-dim); flex: 1; }
+  .bw-card input {
+    width: 76px; text-align: right; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px; font-size: 15px;
+  }
+  .bw-prev { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; }
+
+  .ex-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .ex-name { font-size: 15.5px; font-weight: 600; margin-bottom: 2px; }
+  .ex-prev { font-size: 11.5px; color: var(--text-dim); margin-bottom: 10px; }
+  .set-row {
+    display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; align-items: center;
+    margin-bottom: 6px;
+  }
+  .set-num { color: var(--text-dim); font-size: 13px; }
+  .set-row input {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px; font-size: 14.5px; text-align: center;
+  }
+  .set-row input::placeholder { color: #55575d; }
+
+  .rest-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; text-align: center; color: var(--text-dim); font-size: 14px;
+  }
+
+  .save-bar { position: sticky; bottom: 0; margin-top: 16px; padding-top: 4px; }
+  .save-btn {
+    width: 100%; padding: 14px; background: var(--accent); color: #1a1204; border: none;
+    border-radius: 12px; font-size: 15.5px; font-weight: 700;
+  }
+  .save-btn.saved { background: var(--good); color: #0c1a0e; }
+
+  .hint {
+    font-size: 11.5px; color: var(--text-dim); text-align: center; margin-top: 10px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar">
+    <button id="prevDay">‹</button>
+    <div class="datehead">
+      <div class="weekday" id="weekdayLabel">Monday</div>
+      <div class="fulldate" id="fullDateLabel">Sep 14, 2026</div>
+    </div>
+    <button id="nextDay">›</button>
+  </div>
+
+  <div class="worktype-wrap"><span class="worktype" id="workTypeLabel">Push</span></div>
+
+  <div class="bw-card">
+    <label for="bwInput">Bodyweight (kg)</label>
+    <span class="bw-prev" id="bwPrev"></span>
+    <input type="number" step="0.1" id="bwInput" placeholder="—">
+  </div>
+
+  <div id="exercisesWrap"></div>
+
+  <div class="save-bar">
+    <button class="save-btn" id="saveBtn">Save entry</button>
+  </div>
+
+  <div class="hint">Entries save to this device's browser. They'll be here next time you open the app — but won't carry over if you clear Safari data or switch phones.</div>
+</div>
+
+<script>
+const START = new Date(2026, 8, 14); // Sep 14 2026
+const END = new Date(2026, 10, 30);  // Nov 30 2026
+
+const PLAN = {
+  1: { label: "Push", exercises: [
+    { name: "Bench Press", sets: 4, unit: "reps" },
+    { name: "Incline DB Press", sets: 3, unit: "reps" },
+    { name: "Seated DB Shoulder Press", sets: 3, unit: "reps" },
+    { name: "Lateral Raise", sets: 3, unit: "reps" },
+    { name: "Triceps Pushdown", sets: 3, unit: "reps" },
+    { name: "Dips", sets: 2, unit: "reps" },
+  ]},
+  2: { label: "Legs — Quads", exercises: [
+    { name: "Back Squat", sets: 4, unit: "reps" },
+    { name: "Leg Press", sets: 3, unit: "reps" },
+    { name: "Walking Lunges", sets: 3, unit: "reps" },
+    { name: "Leg Extension", sets: 3, unit: "reps" },
+    { name: "Calf Raise", sets: 3, unit: "reps" },
+  ]},
+  3: { label: "Pull", exercises: [
+    { name: "Deadlift / RDL", sets: 4, unit: "reps" },
+    { name: "Pull-ups", sets: 4, unit: "reps" },
+    { name: "Row", sets: 3, unit: "reps" },
+    { name: "Face Pulls", sets: 3, unit: "reps" },
+    { name: "DB Curl", sets: 3, unit: "reps" },
+  ]},
+  4: { label: "HIIT + Core", exercises: [
+    { name: "HIIT Intervals", sets: 1, unit: "rounds" },
+    { name: "Hanging Leg Raise", sets: 3, unit: "reps" },
+    { name: "Cable Woodchop", sets: 3, unit: "reps" },
+    { name: "Plank", sets: 3, unit: "seconds" },
+  ]},
+  5: { label: "Legs — Hamstrings", exercises: [
+    { name: "RDL / Hip Thrust", sets: 4, unit: "reps" },
+    { name: "Leg Curl", sets: 3, unit: "reps" },
+    { name: "Bulgarian Split Squat", sets: 3, unit: "reps" },
+    { name: "Glute Bridge", sets: 3, unit: "reps" },
+    { name: "Seated Calf Raise", sets: 3, unit: "reps" },
+  ]},
+  6: { label: "Upper Athletic Circuit", exercises: [
+    { name: "DB Push Press", sets: 3, unit: "reps" },
+    { name: "Renegade Row", sets: 3, unit: "reps" },
+    { name: "KB Swing", sets: 3, unit: "reps" },
+    { name: "Battle Ropes", sets: 3, unit: "seconds" },
+    { name: "Farmer's Carry", sets: 3, unit: "meters" },
+  ]},
+  0: { label: "Rest", exercises: [] },
+};
+
+const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+let current = new Date(START);
+
+function fmtISO(d) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fmtNice(d) {
+  return MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+}
+function addDays(d, n) {
+  const nd = new Date(d);
+  nd.setDate(nd.getDate() + n);
+  return nd;
+}
+
+function loadDay(iso) {
+  try {
+    const raw = localStorage.getItem("log:" + iso);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+function saveDay(iso, data) {
+  try {
+    localStorage.setItem("log:" + iso, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function render() {
+  const iso = fmtISO(current);
+  const prevIso = fmtISO(addDays(current, -7));
+  const weekday = current.getDay();
+  const plan = PLAN[weekday];
+
+  document.getElementById("weekdayLabel").textContent = WEEKDAYS[weekday];
+  document.getElementById("fullDateLabel").textContent = fmtNice(current);
+  document.getElementById("workTypeLabel").textContent = plan.label;
+
+  document.getElementById("prevDay").disabled = fmtISO(current) === fmtISO(START);
+  document.getElementById("nextDay").disabled = fmtISO(current) === fmtISO(END);
+
+  const today = loadDay(iso);
+  const prev = loadDay(prevIso);
+
+  const bwInput = document.getElementById("bwInput");
+  bwInput.value = today?.bodyweight ?? "";
+  document.getElementById("bwPrev").textContent = prev?.bodyweight ? ("last wk: " + prev.bodyweight + "kg") : "";
+
+  const wrap = document.getElementById("exercisesWrap");
+  wrap.innerHTML = "";
+
+  if (plan.exercises.length === 0) {
+    const div = document.createElement("div");
+    div.className = "rest-card";
+    div.textContent = "Rest day — easy walk, stretching, or mobility only.";
+    wrap.appendChild(div);
+    return;
+  }
+
+  plan.exercises.forEach((ex, exIdx) => {
+    const card = document.createElement("div");
+    card.className = "ex-card";
+
+    const prevSets = prev?.exercises?.[ex.name] || [];
+    const prevSummary = prevSets.length
+      ? "last wk: " + prevSets.map(s => (s.weight ? s.weight + "kg" : "") + (s.value ? " x" + s.value : "")).filter(Boolean).join(", ")
+      : "no data last week";
+
+    const unitLabel = ex.unit === "reps" ? "Reps" : ex.unit === "seconds" ? "Sec" : ex.unit === "meters" ? "Meters" : "Rounds";
+    const showWeight = ex.unit === "reps";
+
+    let rowsHtml = "";
+    for (let s = 0; s < ex.sets; s++) {
+      const savedSet = today?.exercises?.[ex.name]?.[s] || {};
+      rowsHtml += `
+        <div class="set-row">
+          <span class="set-num">${s + 1}</span>
+          ${showWeight ? `<input type="number" step="0.5" inputmode="decimal" placeholder="kg" data-ex="${exIdx}" data-set="${s}" data-field="weight" value="${savedSet.weight ?? ""}">` : `<span></span>`}
+          <input type="number" inputmode="numeric" placeholder="${unitLabel}" data-ex="${exIdx}" data-set="${s}" data-field="value" value="${savedSet.value ?? ""}">
+        </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="ex-name">${ex.name}</div>
+      <div class="ex-prev">${prevSummary}</div>
+      ${rowsHtml}
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+document.getElementById("prevDay").addEventListener("click", () => {
+  const nd = addDays(current, -1);
+  if (nd >= START) { current = nd; render(); }
+});
+document.getElementById("nextDay").addEventListener("click", () => {
+  const nd = addDays(current, 1);
+  if (nd <= END) { current = nd; render(); }
+});
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const iso = fmtISO(current);
+  const weekday = current.getDay();
+  const plan = PLAN[weekday];
+  const bw = document.getElementById("bwInput").value;
+
+  const exercisesData = {};
+  plan.exercises.forEach((ex, exIdx) => {
+    const sets = [];
+    for (let s = 0; s < ex.sets; s++) {
+      const weightInput = document.querySelector(`input[data-ex="${exIdx}"][data-set="${s}"][data-field="weight"]`);
+      const valueInput = document.querySelector(`input[data-ex="${exIdx}"][data-set="${s}"][data-field="value"]`);
+      sets.push({
+        weight: weightInput ? (weightInput.value || null) : null,
+        value: valueInput ? (valueInput.value || null) : null,
+      });
+    }
+    exercisesData[ex.name] = sets;
+  });
+
+  const data = { bodyweight: bw || null, exercises: exercisesData };
+  const btn = document.getElementById("saveBtn");
+  const ok = saveDay(iso, data);
+  btn.textContent = ok ? "Saved ✓" : "Save failed — try again";
+  btn.classList.toggle("saved", ok);
+  setTimeout(() => { btn.textContent = "Save entry"; btn.classList.remove("saved"); }, 1500);
+});
+
+render();
+</script>
+</body>
+</html>
