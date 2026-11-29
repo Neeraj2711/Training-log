@@ -308,7 +308,8 @@ function nextUp() {
 }
 
 /* ---------- State ---------- */
-const S = { tab: 'train', today: midnight(new Date()), view: midnight(new Date()), cur: null, open: { 0: true }, scanOpen: false };
+const _t = midnight(new Date());
+const S = { tab: 'train', today: _t, view: _t < START ? START : _t, cur: null, open: { 0: true }, scanOpen: false };
 
 function loadCur() {
   const di = iso(S.view);
@@ -336,7 +337,21 @@ function doneCount(ex) {
   return c;
 }
 
+function renderLocked() {
+  $('saveBar').hidden = true;
+  const n = diff(START, S.today), wk = WORKOUTS.pushA;
+  let h = '<div class="stack" style="gap:8px"><div class="row mono small"><span class="lime b">BLOCK STARTS IN ' + n + (n === 1 ? ' DAY' : ' DAYS') + '</span><span class="dim">' + lbl(START) + ' → ' + lbl(END) + '</span></div>';
+  h += '<h1 style="text-align:left">STARTS ' + WD[START.getDay()] + ' ' + START.getDate() + ' ' + MON[START.getMonth()] + '</h1><div class="bar"><i style="width:0"></i></div></div>';
+  h += '<p class="quote"><span class="lime">&gt;</span> ' + esc(QUOTES[0]) + '</p>';
+  h += '<div class="card next stack" style="gap:8px"><div class="eyebrow">DAY 1 · FIRST WORKOUT</div><div class="title">' + wk.name + '</div><div class="mono small dim">' + esc(wk.sub.toUpperCase()) + '</div>';
+  h += '<ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:#c9cedc">' + wk.ex.map((x) => '<li>' + esc(x.name) + ' <span class="dim mono" style="font-size:12px">' + x.sets + '×' + x.reps + '</span></li>').join('') + '</ul></div>';
+  h += '<div class="hint">Logging opens on ' + lbl(START) + '. Weigh-ins and workouts from then on count toward your 100 days.</div>';
+  $('trainBody').innerHTML = h;
+}
+
 function renderTrain() {
+  if (S.today < START) { renderLocked(); return; }
+  $('saveBar').hidden = S.tab !== 'train';
   const d = S.view, di = iso(d);
   const rec = load('log:' + di, {});
   const nu = nextUp();
@@ -349,10 +364,7 @@ function renderTrain() {
   const pct = Math.max(0, Math.min(100, dayIdx + 1));
   const qi = dayIdx >= 0 && dayIdx < TOTAL ? dayIdx : (((dayIdx % TOTAL) + TOTAL) % TOTAL);
 
-  let minD = START;
-  if (logs.length) { const f = parse(logs[0].date); if (f < minD) minD = f; }
-  if (S.today < minD) minD = S.today;
-  const canBack = d > minD, canFwd = d < S.today;
+  const canBack = d > START, canFwd = d < S.today;
 
   let prevW = null;
   logs.forEach((x) => { if (x.date < di && x.rec.weight != null) prevW = x; });
@@ -637,7 +649,7 @@ function setTab(t) {
   S.tab = t;
   $('viewTrain').hidden = t !== 'train';
   $('viewStats').hidden = t !== 'stats';
-  $('saveBar').hidden = t !== 'train';
+  $('saveBar').hidden = t !== 'train' || S.today < START;
   $('tabTrain').setAttribute('aria-current', t === 'train' ? 'page' : 'false');
   $('tabStats').setAttribute('aria-current', t === 'stats' ? 'page' : 'false');
   if (t === 'train') renderTrain(); else renderStats();
@@ -647,13 +659,23 @@ document.querySelectorAll('nav [data-tab]').forEach((b) => b.addEventListener('c
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   const t = midnight(new Date());
-  if (iso(t) !== iso(S.today)) { S.today = t; S.view = t; loadCur(); }
+  if (iso(t) !== iso(S.today)) { S.today = t; S.view = t < START ? START : t; loadCur(); }
   if (S.tab === 'train') renderTrain(); else renderStats();
 });
 
 /* ---------- Init ---------- */
 try { localStorage.setItem(PFX + 'probe', '1'); localStorage.removeItem(PFX + 'probe'); } catch (e) { storageOk = false; }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+// The block starts Dec 1: drop any test entries logged before then (scans are kept).
+try {
+  const cut = iso(START), pl = PFX + 'log:', pd = PFX + 'draft:', rm = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if ((k.indexOf(pl) === 0 && k.slice(pl.length) < cut) || (k.indexOf(pd) === 0 && k.slice(pd.length) < cut)) rm.push(k);
+  }
+  rm.forEach((k) => localStorage.removeItem(k));
+} catch (e) {}
 loadCur();
 renderTrain();
 renderStats();
