@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Volt">
+<meta name="theme-color" content="#0a0b10">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB6UlEQVR42u3dwQ2CQBBA0WXCCTzQiF1Ytl3YigXYgAEurjPLe2cTM+uPARZlWtatwTdhCRAH4kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDhAH4kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOjs193ub5vu+/4HF7+TCyrVhkmPPka5TRecUiw5z6yLlikWROfSRcscgzpz6yrZizFcSBOBAH4kAciINmb6XTqX+h7ZiiU0Tdi0JVLpfVnSJsPpmiWBxjbNdVn8IBKeJAHIgDcSAOxIE4EAfiQBwgDsRBG/9mn+Z3UL45EAfiQByIA3GAOBAH4kAciANxIA7EQbNln1Tav7iofi+Bbw7EgTgQB+JAHIgDcSAOxIE4QByIg3HjOL/RmvmpA9WniNIrm/+pGqWniLorW+V5K3WnmJsbeUzhgBRxIA7EgTgQB+JAHD85uR/jwsYYKxappr1yGQlXLGw+2a775zHHGFtoF9yum5Z182HgbAVxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcSAOEAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOEAcHPkUMaN5eK93sAAAAAElFTkSuQmCC">
+<title>Volt</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b10;--card:#12141b;--line:#23262f;--line2:#2c3040;--text:#eef0f6;--dim:#98a0b3;--lime:#c6ff3d;--track:#1b1e29;--grey:#6c7388}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 20px) 20px 20px}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.lime{color:var(--lime)}.dim{color:var(--dim)}.b{font-weight:700}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font-size:11px;letter-spacing:.04em}
+h1{margin:0;font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em;text-transform:uppercase;text-align:center;flex:1}
+.datebar{display:flex;align-items:center;gap:8px;margin:8px 0 6px}
+.step{width:44px;height:44px;flex-shrink:0;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:var(--text);font-size:22px;line-height:1;font-family:inherit}
+.step:disabled{opacity:.3}
+.bar{height:6px;background:var(--track)}
+.bar i{display:block;height:6px;background:var(--lime)}
+.quote{margin:0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:1.5;color:#c9cedc}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.card.next{border-color:var(--lime)}
+.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--lime)}
+.title{font-weight:700;font-size:30px;line-height:1.1;text-transform:uppercase;letter-spacing:-.01em}
+label.field{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim)}
+select,input[type=number],input[type=date]{height:46px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:0 12px;font-size:16px;font-family:'Space Grotesk',system-ui,sans-serif;color-scheme:dark;width:100%}
+input[type=number]{text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace}
+input::placeholder{color:#555b6e}
+.wt{width:92px;text-align:right;color:var(--lime);font-weight:700;font-size:17px}
+.exh{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;color:inherit;font-family:inherit;text-align:left;padding:0}
+.exh .nm{font-size:16px;font-weight:600}
+.exh .ix{font-family:'JetBrains Mono',ui-monospace,monospace;color:var(--lime);margin-right:8px}
+.tgt{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--dim);white-space:nowrap}
+.last{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--lime);margin:2px 0 8px}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.set .n{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--dim)}
+.set .wide{grid-column:2 / span 2}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;font-weight:500}
+.check input{width:22px;height:22px;accent-color:var(--lime);margin:0}
+.savebar{flex-shrink:0;padding:10px 20px;border-top:1px solid var(--line);background:var(--bg)}
+.status{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim);min-height:16px;margin-bottom:6px;letter-spacing:.04em}
+.primary{width:100%;height:50px;border:0;border-radius:6px;background:var(--lime);color:var(--bg);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:inherit}
+.ghost{height:44px;padding:0 16px;border:1px solid var(--lime);border-radius:6px;background:transparent;color:var(--lime);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:inherit}
+.solid{height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--lime);color:var(--bg);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:inherit}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile .v{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;font-size:28px;line-height:1.2}
+.tile .v span{font-size:13px;color:var(--dim)}
+.tile .k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim)}
+.scan{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
+.scan button{background:none;border:0;color:var(--dim);font-size:12px;min-height:32px;padding:0 4px;font-family:inherit;text-decoration:underline}
+.legend{display:flex;gap:16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:6px}
+.warn{background:#2a1d12;border:1px solid #6a4a22;color:#ffcf8a;border-radius:6px;padding:10px 12px;font-size:13px}
+nav{flex-shrink:0;display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;color:var(--dim);font-size:12px;font-weight:600;font-family:inherit}
+nav button[aria-current=page]{color:var(--lime);border-top-color:var(--lime)}
+.hint{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim);line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="viewTrain" class="scroll"><div id="trainBody" class="stack"></div></main>
+  <main id="viewStats" class="scroll" hidden><div id="statsBody" class="stack"></div></main>
+  <div id="saveBar" class="savebar">
+    <div id="status" class="status" aria-live="polite"></div>
+    <button id="saveBtn" class="primary" type="button">Save workout</button>
+  </div>
+  <nav aria-label="Main">
+    <button id="tabTrain" type="button" data-tab="train" aria-current="page">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
+      Train
+    </button>
+    <button id="tabStats" type="button" data-tab="stats">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>
+      Stats
+    </button>
+  </nav>
+</div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<noscript>This app needs JavaScript.</noscript>
+<script>
+(function () {
+'use strict';
+
+/* ---------- Config ---------- */
+const START = new Date(2026, 11, 1);   // Dec 1 2026
+const END = new Date(2027, 2, 10);     // Mar 10 2027
+const TOTAL = 100;
+const PFX = 'vt:';
+const ROT = ['pushA', 'pullA', 'legsA', 'pushB', 'pullB', 'legsB'];
+
+const WORKOUTS = {
+  pushA: { name: 'Push A', sub: 'Chest focus', ex: [
+    { id: 'pa1', name: 'Flat bench press', sets: 4, reps: '6–10' },
+    { id: 'pa2', name: 'Incline dumbbell press', sets: 3, reps: '8–12' },
+    { id: 'pa3', name: 'Cable fly', sets: 3, reps: '12–15' },
+    { id: 'pa4', name: 'Seated dumbbell shoulder press', sets: 3, reps: '8–12' },
+    { id: 'pa5', name: 'Lateral raise', sets: 4, reps: '12–20' },
+    { id: 'pa6', name: 'Triceps rope pushdown', sets: 3, reps: '10–15' },
+    { id: 'pa7', name: 'Cable crunch', sets: 3, reps: '12–15' }
+  ]},
+  pullA: { name: 'Pull A', sub: 'Lats focus', ex: [
+    { id: 'la1', name: 'Pull-ups or lat pulldown', sets: 4, reps: '6–10' },
+    { id: 'la2', name: 'Barbell or chest-supported row', sets: 4, reps: '8–10' },
+    { id: 'la3', name: 'Seated cable row', sets: 3, reps: '10–12' },
+    { id: 'la4', name: 'Face pulls', sets: 3, reps: '12–15' },
+    { id: 'la5', name: 'Barbell or EZ-bar curl', sets: 3, reps: '8–12' },
+    { id: 'la6', name: 'Hammer curl', sets: 3, reps: '10–12' }
+  ]},
+  legsA: { name: 'Legs A', sub: 'Quad focus', ex: [
+    { id: 'ga1', name: 'Back squat', sets: 4, reps: '6–10' },
+    { id: 'ga2', name: 'Leg press', sets: 3, reps: '10–12' },
+    { id: 'ga3', name: 'Walking lunges', sets: 3, reps: '10', per: '/leg' },
+    { id: 'ga4', name: 'Leg extension', sets: 3, reps: '12–15' },
+    { id: 'ga5', name: 'Standing calf raise', sets: 4, reps: '12–15' },
+    { id: 'ga6', name: 'Plank', sets: 3, reps: '45–60 s', unit: 'sec' }
+  ]},
+  pushB: { name: 'Push B', sub: 'Shoulder focus', ex: [
+    { id: 'pb1', name: 'Incline press (Smith or barbell)', sets: 4, reps: '6–10' },
+    { id: 'pb2', name: 'Machine chest press or dips', sets: 3, reps: '8–12' },
+    { id: 'pb3', name: 'Pec deck or low-to-high cable fly', sets: 3, reps: '12–15' },
+    { id: 'pb4', name: 'Machine or Arnold press', sets: 3, reps: '8–12' },
+    { id: 'pb5', name: 'Cable lateral raise', sets: 4, reps: '12–20' },
+    { id: 'pb6', name: 'Overhead triceps extension', sets: 3, reps: '10–12' },
+    { id: 'pb7', name: 'Hanging leg raise', sets: 3, reps: '10–15' }
+  ]},
+  pullB: { name: 'Pull B', sub: 'Back thickness + rear delts', ex: [
+    { id: 'lb1', name: 'Neutral-grip lat pulldown', sets: 4, reps: '8–12' },
+    { id: 'lb2', name: 'One-arm dumbbell row', sets: 3, reps: '10', per: '/side' },
+    { id: 'lb3', name: 'Straight-arm pulldown', sets: 3, reps: '12–15' },
+    { id: 'lb4', name: 'Reverse pec deck', sets: 3, reps: '12–15' },
+    { id: 'lb5', name: 'Incline dumbbell curl', sets: 3, reps: '10–12' },
+    { id: 'lb6', name: 'Cable curl', sets: 3, reps: '12–15' },
+    { id: 'lb7', name: 'Back extension', sets: 3, reps: '12' }
+  ]},
+  legsB: { name: 'Legs B', sub: 'Hamstrings + glutes', ex: [
+    { id: 'gb1', name: 'Romanian deadlift', sets: 4, reps: '6–10' },
+    { id: 'gb2', name: 'Hip thrust', sets: 3, reps: '8–12' },
+    { id: 'gb3', name: 'Lying or seated leg curl', sets: 3, reps: '10–15' },
+    { id: 'gb4', name: 'Bulgarian split squat', sets: 3, reps: '8–10', per: '/leg' },
+    { id: 'gb5', name: 'Seated calf raise', sets: 4, reps: '12–15' },
+    { id: 'gb6', name: 'Ab wheel or cable crunch', sets: 3, reps: '10–15' }
+  ]}
+};
+
+const QUOTES = [
+  "Show up on the days you don't feel like it. That's where the physique gets built.",
+  "One more rep is cheap. Regret is expensive.",
+  "You don't need motivation. You need the next set.",
+  "Small and consistent beats big and occasional.",
+  "The scale moves slowly. Discipline moves it anyway.",
+  "Train like the person you're becoming.",
+  "Nobody remembers easy workouts, least of all your body.",
+  "Progress is a habit, not a mood.",
+  "Lift the weight, then log the weight. The numbers don't lie.",
+  "Tired is a reason to keep it simple, not to skip it.",
+  "Strong is built in the boring middle.",
+  "Today's effort is tomorrow's baseline.",
+  "Fall in love with the process and the physique follows.",
+  "Every rep you finish is a vote for who you're becoming.",
+  "Lean is made in the kitchen and revealed in the gym.",
+  "The best workout is the one you actually do.",
+  "Trust the plan on the days it feels slow.",
+  "Do the work you'll thank yourself for in March.",
+  "Hard now, easy later. Easy now, hard later.",
+  "You are one session away from a better week.",
+  "Control the controllables: sleep, protein, effort.",
+  "Be patient with your body and impatient with your excuses.",
+  "Results are the sum of ordinary days done well.",
+  "Leave the gym knowing you left nothing on the table.",
+  "Don't negotiate with the first rep. Just start.",
+  "Discipline is remembering what you want.",
+  "The bar doesn't care about your mood. Lift anyway.",
+  "Add a little weight. Add a little confidence.",
+  "Every set is practice for being someone who doesn't quit.",
+  "Stay consistent long enough to surprise yourself.",
+  "Measure progress in months, not mornings.",
+  "You've done harder things than this workout.",
+  "Form first, then load, then pride.",
+  "A lighter day still counts. A skipped day doesn't.",
+  "The work is simple. It's just not easy.",
+  "Make the habit so small it's hard to say no.",
+  "Be the person who shows up when it's inconvenient.",
+  "Fuel well, train hard, rest properly. Repeat.",
+  "Strength is quiet. It shows up in the details.",
+  "A good session starts with the decision to go.",
+  "Last week's numbers are your only rival.",
+  "Your future physique is watching today's choices.",
+  "Slow progress is still progress.",
+  "Earn your rest day.",
+  "Take the warm-up seriously. Take yourself seriously.",
+  "Make the next rep better than the last.",
+  "Sweat now, smile in the mirror later.",
+  "Consistency turns effort into results.",
+  "You won't regret the workout. You'll regret the excuse.",
+  "Halfway through the block, halfway to a different body.",
+  "The second half is where the change shows.",
+  "Keep going. This is the part most people skip.",
+  "Tighten the routine. Drop the excuses.",
+  "Strong legs, strong back, strong mindset.",
+  "Heavy days build you. Light days keep you coming back.",
+  "Your body adapts to what you ask of it. Ask for more.",
+  "Own the morning, own the session.",
+  "Keep the streak alive, one day at a time.",
+  "Be proud of the work nobody sees.",
+  "Progressive overload is just patience with a barbell.",
+  "If it were easy, everyone would look like this.",
+  "The mirror updates slowly. The log doesn't lie.",
+  "Respect the deficit, respect the lift.",
+  "Protein, sleep, repeat.",
+  "A strong finish is built on every ordinary rep before it.",
+  "Don't chase a feeling. Follow the plan.",
+  "You're closer than the scale makes it look.",
+  "Recover like you train: on purpose.",
+  "Every plate you add was once too heavy.",
+  "Keep your standards higher than your excuses.",
+  "Make today's session non-negotiable.",
+  "Quiet work, loud results.",
+  "Do it tired. Do it anyway. Do it again tomorrow.",
+  "Strength is the byproduct of showing up.",
+  "Be a little better than your last session.",
+  "The finish line is made of workouts you almost skipped.",
+  "Hold the line. The results are coming.",
+  "Cut with patience, lift with intent.",
+  "Turn \"I should\" into \"I did.\"",
+  "Make the hard thing routine.",
+  "Respect the process and the process respects you.",
+  "You built this habit. Don't let go now.",
+  "Progress hides in the details: tempo, range, control.",
+  "Today is one rep in a much bigger set.",
+  "Show the weight who's in charge.",
+  "Lean, strong, patient. Pick all three.",
+  "The work compounds even when the scale doesn't.",
+  "Keep showing up. The body follows the habit.",
+  "A few months ago this was just a plan. Now it's who you are.",
+  "Almost there. Don't coast.",
+  "Finish what you started.",
+  "The last stretch is where discipline pays out.",
+  "Stay hungry for the next rep, not the next snack.",
+  "You've earned every bit of this progress.",
+  "One more week of doing it right.",
+  "Look back at the log. That's what commitment looks like.",
+  "Finish strong, then decide what's next.",
+  "Days left are few. Make them count.",
+  "Last push. Leave nothing behind.",
+  "Day 100. You showed up. That's the whole secret."
+];
+
+const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const WD = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+/* ---------- Helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const z = (n) => (n < 10 ? '0' + n : '' + n);
+const iso = (d) => d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+const parse = (s) => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diff = (a, b) => Math.round((a - b) / 86400000);
+const lbl = (d) => MON[d.getMonth()] + ' ' + d.getDate();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const r1 = (n) => String(Math.round(n * 10) / 10);
+const num = (v) => { if (v === '' || v == null) return null; const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const hasSet = (q) => q && (q.reps != null || q.kg != null);
+
+let storageOk = true;
+function load(k, def) { try { const r = localStorage.getItem(PFX + k); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
+function save(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); return true; } catch (e) { storageOk = false; return false; } }
+function del(k) { try { localStorage.removeItem(PFX + k); } catch (e) {} }
+function allLogs() {
+  const out = [];
+  try {
+    const pre = PFX + 'log:';
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(pre) === 0) {
+        try { out.push({ date: k.slice(pre.length), rec: JSON.parse(localStorage.getItem(k)) || {} }); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+  out.sort((a, b) => (a.date < b.date ? -1 : 1));
+  return out;
+}
+function updateRec(di, fn) {
+  const r = load('log:' + di, {});
+  fn(r);
+  if (r.weight == null && !r.walk && !r.session) del('log:' + di); else save('log:' + di, r);
+}
+function nextUp() {
+  const l = allLogs();
+  for (let i = l.length - 1; i >= 0; i--) {
+    const s = l[i].rec.session;
+    if (s && s.workout !== 'rest' && WORKOUTS[s.workout]) return ROT[(ROT.indexOf(s.workout) + 1) % ROT.length];
+  }
+  return 'pushA';
+}
+
+/* ---------- State ---------- */
+const S = { tab: 'train', today: midnight(new Date()), view: midnight(new Date()), cur: null, open: { 0: true }, scanOpen: false };
+
+function loadCur() {
+  const di = iso(S.view);
+  const draft = load('draft:' + di, null);
+  const rec = load('log:' + di, {});
+  if (draft && draft.workout) S.cur = draft;
+  else if (rec.session) S.cur = { workout: rec.session.workout, sets: JSON.parse(JSON.stringify(rec.session.sets || {})) };
+  else S.cur = { workout: nextUp(), sets: {} };
+  S.open = { 0: true };
+}
+
+/* ---------- Train tab ---------- */
+function fmtLast(sets, unit) {
+  const f = sets.filter(hasSet);
+  if (!f.length) return '';
+  if (unit === 'sec') return f.map((q) => q.reps).join(' · ') + ' s';
+  const kgs = f.map((q) => q.kg);
+  if (kgs[0] != null && kgs.every((k) => k === kgs[0])) return r1(kgs[0]) + 'kg × ' + f.map((q) => (q.reps != null ? q.reps : '?')).join(' · ');
+  return f.map((q) => (q.kg != null ? r1(q.kg) + '×' : '') + (q.reps != null ? q.reps : '?')).join(' · ');
+}
+function doneCount(ex) {
+  const a = S.cur.sets[ex.id] || [];
+  let c = 0;
+  for (let i = 0; i < ex.sets; i++) if (a[i] && a[i].reps != null) c++;
+  return c;
+}
+
+function renderTrain() {
+  const d = S.view, di = iso(d);
+  const rec = load('log:' + di, {});
+  const nu = nextUp();
+  const dayIdx = diff(d, START);
+  const logs = allLogs();
+  let head;
+  if (dayIdx < 0) head = 'STARTS ' + lbl(START) + ' · ' + (-dayIdx) + (dayIdx === -1 ? ' DAY' : ' DAYS') + ' TO GO';
+  else if (dayIdx >= TOTAL) head = 'BLOCK COMPLETE';
+  else head = 'DAY ' + String(dayIdx + 1).padStart(3, '0') + '/' + TOTAL;
+  const pct = Math.max(0, Math.min(100, dayIdx + 1));
+  const qi = dayIdx >= 0 && dayIdx < TOTAL ? dayIdx : (((dayIdx % TOTAL) + TOTAL) % TOTAL);
+
+  let minD = START;
+  if (logs.length) { const f = parse(logs[0].date); if (f < minD) minD = f; }
+  if (S.today < minD) minD = S.today;
+  const canBack = d > minD, canFwd = d < S.today;
+
+  let prevW = null;
+  logs.forEach((x) => { if (x.date < di && x.rec.weight != null) prevW = x; });
+  const past = logs.filter((x) => x.date < di && x.rec.session && x.rec.session.workout !== 'rest');
+  const lastFor = (id) => {
+    for (let i = past.length - 1; i >= 0; i--) {
+      const s = past[i].rec.session.sets && past[i].rec.session.sets[id];
+      if (s && s.some(hasSet)) return s;
+    }
+    return null;
+  };
+
+  const w = S.cur.workout;
+  const wk = WORKOUTS[w];
+  let opts = ROT.map((k) => '<option value="' + k + '"' + (k === w ? ' selected' : '') + '>' + WORKOUTS[k].name + ' — ' + WORKOUTS[k].sub.toLowerCase() + (k === nu ? ' (next up)' : '') + '</option>').join('');
+  opts += '<option value="rest"' + (w === 'rest' ? ' selected' : '') + '>Rest day</option>';
+
+  let h = '';
+  h += '<div class="stack" style="gap:8px"><div class="row mono small"><span class="lime b">' + head + '</span><span class="dim">' + lbl(START) + ' → ' + lbl(END) + '</span></div>';
+  h += '<div class="datebar"><button class="step" type="button" data-step="-1" aria-label="Previous day"' + (canBack ? '' : ' disabled') + '>‹</button><h1>' + WD[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + '</h1><button class="step" type="button" data-step="1" aria-label="Next day"' + (canFwd ? '' : ' disabled') + '>›</button></div>';
+  h += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>';
+  h += '<p class="quote"><span class="lime">&gt;</span> ' + esc(QUOTES[qi]) + '</p>';
+
+  h += '<div class="card next stack" style="gap:12px"><div class="row" style="align-items:flex-end"><div><div class="eyebrow">NEXT UP</div><div class="title">' + WORKOUTS[nu].name + '</div></div><div class="mono small dim">' + esc(WORKOUTS[nu].sub.toUpperCase()) + ' · ' + WORKOUTS[nu].ex.length + ' EX</div></div>';
+  h += '<label class="field">CHOOSE WORKOUT<select id="sel" aria-label="Choose workout">' + opts + '</select></label>';
+  if (w !== nu && w !== 'rest') h += '<div class="mono small dim">Switched from the rotation. Next up won\'t change until you save.</div>';
+  h += '</div>';
+
+  h += '<div class="card row"><label for="wt" style="display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:600">Weight today<span class="mono dim" style="font-size:11px;font-weight:400">' + (prevW ? 'PREV ' + r1(prevW.rec.weight) + ' KG · ' + lbl(parse(prevW.date)) : 'FIRST WEIGH-IN') + '</span></label>';
+  h += '<div class="row" style="gap:8px"><input id="wt" class="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="' + (rec.weight != null ? rec.weight : '') + '"><span class="mono dim" style="font-size:13px">kg</span></div></div>';
+
+  if (w === 'rest') {
+    h += '<div class="card"><div class="eyebrow">REST DAY</div><p style="margin:6px 0 0;font-size:15px;line-height:1.5">Recovery is part of the plan. Easy walk, stretching or mobility only. Tap the button below to log it so your streak stays alive.</p></div>';
+  } else {
+    wk.ex.forEach((ex, idx) => {
+      const isOpen = !!S.open[idx];
+      const last = lastFor(ex.id);
+      const unit = ex.unit === 'sec';
+      const arr = S.cur.sets[ex.id] || [];
+      h += '<div class="card"><button class="exh" type="button" data-toggle="' + idx + '" aria-expanded="' + isOpen + '"><span class="nm"><span class="ix">' + String(idx + 1).padStart(2, '0') + '</span>' + esc(ex.name) + '</span><span class="tgt"><span data-count="' + ex.id + '">' + doneCount(ex) + '/' + ex.sets + '</span> · ' + ex.sets + '×' + ex.reps + (ex.per ? ' ' + ex.per : '') + '</span></button>';
+      if (isOpen) {
+        h += '<div class="last">' + (last ? 'LAST ' + esc(fmtLast(last, ex.unit)) : 'NO PREVIOUS SESSION YET') + '</div>';
+        for (let i = 0; i < ex.sets; i++) {
+          const cur = arr[i] || {}, lp = last && last[i] ? last[i] : {};
+          h += '<div class="set"><span class="n">' + (i + 1) + '</span>';
+          if (unit) {
+            h += '<input class="wide" type="number" inputmode="numeric" placeholder="' + (lp.reps != null ? lp.reps : 'sec') + '" aria-label="Set ' + (i + 1) + ' seconds" data-ex="' + ex.id + '" data-i="' + i + '" data-f="reps" value="' + (cur.reps != null ? cur.reps : '') + '">';
+          } else {
+            h += '<input type="number" inputmode="decimal" step="0.5" placeholder="' + (lp.kg != null ? lp.kg : 'kg') + '" aria-label="Set ' + (i + 1) + ' weight in kilograms" data-ex="' + ex.id + '" data-i="' + i + '" data-f="kg" value="' + (cur.kg != null ? cur.kg : '') + '">';
+            h += '<input type="number" inputmode="numeric" placeholder="' + (lp.reps != null ? lp.reps : 'reps') + '" aria-label="Set ' + (i + 1) + ' reps" data-ex="' + ex.id + '" data-i="' + i + '" data-f="reps" value="' + (cur.reps != null ? cur.reps : '') + '">';
+          }
+          h += '</div>';
+        }
+      }
+      h += '</div>';
+    });
+  }
+
+  h += '<label class="check"><input id="walk" type="checkbox"' + (rec.walk ? ' checked' : '') + '>Incline walk · 15–20 min</label>';
+  if (!storageOk) h += '<div class="warn">This browser is blocking storage, so entries will not be kept. Open the app from the Home Screen icon.</div>';
+  $('trainBody').innerHTML = h;
+  updateSaveBar();
+}
+
+function updateSaveBar() {
+  const di = iso(S.view), rec = load('log:' + di, {});
+  const draft = load('draft:' + di, null);
+  const rest = S.cur.workout === 'rest';
+  $('saveBtn').textContent = rest ? (rec.session ? 'Update rest day' : 'Log rest day') : (rec.session ? 'Update workout' : 'Save workout');
+  setStatus(draft ? 'UNSAVED CHANGES' : (rec.session ? 'SAVED ✓ ' + new Date(rec.session.savedAt).toTimeString().slice(0, 5) : ''));
+}
+let statusTimer = null;
+function setStatus(t) { $('status').textContent = t; }
+function flash(t) { setStatus(t); clearTimeout(statusTimer); statusTimer = setTimeout(updateSaveBar, 2500); }
+
+function persistDraft() { save('draft:' + iso(S.view), S.cur); updateSaveBar(); }
+
+function saveWorkout() {
+  const di = iso(S.view), w = S.cur.workout;
+  let session;
+  if (w === 'rest') {
+    session = { workout: 'rest', savedAt: new Date().toISOString() };
+  } else {
+    const sets = {};
+    let any = false;
+    WORKOUTS[w].ex.forEach((ex) => {
+      const a = S.cur.sets[ex.id] || [], cl = [];
+      for (let i = 0; i < ex.sets; i++) cl.push(a[i] || {});
+      if (cl.some(hasSet)) { sets[ex.id] = cl; any = true; }
+    });
+    if (!any) { flash('LOG AT LEAST ONE SET FIRST'); return; }
+    session = { workout: w, sets: sets, savedAt: new Date().toISOString() };
+  }
+  updateRec(di, (r) => { r.session = session; });
+  del('draft:' + di);
+  loadCur();
+  renderTrain();
+  renderStats();
+  flash('SAVED ✓ ' + (w === 'rest' ? 'REST DAY' : WORKOUTS[w].name.toUpperCase()));
+}
+
+/* ---------- Stats tab ---------- */
+function weightChart(ws) {
+  if (ws.length < 2) return '<div class="hint">Log your weight on a few different days to see the trend line.</div>';
+  const t0 = ws[0].d, span = Math.max(1, diff(ws[ws.length - 1].d, t0));
+  const avg = ws.map((p) => { const win = ws.filter((q) => { const k = diff(p.d, q.d); return k >= 0 && k <= 6; }); return win.reduce((s, q) => s + q.w, 0) / win.length; });
+  const vals = ws.map((p) => p.w).concat(avg);
+  const lo = Math.min.apply(null, vals) - 0.4, hi = Math.max.apply(null, vals) + 0.4;
+  const X = (p) => (diff(p.d, t0) / span) * 304 + 3;
+  const Y = (v) => 10 + ((hi - v) / (hi - lo)) * 80;
+  const daily = ws.map((p) => X(p).toFixed(1) + ',' + Y(p.w).toFixed(1)).join(' ');
+  const av = ws.map((p, i) => X(p).toFixed(1) + ',' + Y(avg[i]).toFixed(1)).join(' ');
+  const L = ws[ws.length - 1];
+  return '<svg viewBox="0 0 310 104" width="100%" height="118" role="img" aria-label="Line chart of daily weight and the 7-day average">' +
+    '<line x1="0" y1="10" x2="310" y2="10" stroke="#1b1e29"/><line x1="0" y1="50" x2="310" y2="50" stroke="#1b1e29"/><line x1="0" y1="90" x2="310" y2="90" stroke="#1b1e29"/>' +
+    '<text x="0" y="8" fill="#98a0b3" font-size="9" font-family="monospace">' + r1(hi) + '</text><text x="0" y="102" fill="#98a0b3" font-size="9" font-family="monospace">' + r1(lo) + '</text>' +
+    '<polyline points="' + daily + '" fill="none" stroke="#6c7388" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<polyline points="' + av + '" fill="none" stroke="#c6ff3d" stroke-width="3" stroke-linejoin="round"/>' +
+    '<rect x="' + (X(L) - 4).toFixed(1) + '" y="' + (Y(L.w) - 4).toFixed(1) + '" width="8" height="8" fill="#eef0f6"/></svg>';
+}
+
+function renderStats() {
+  const logs = allLogs();
+  const ws = logs.filter((x) => x.rec.weight != null).map((x) => ({ d: parse(x.date), w: x.rec.weight }));
+  const sessions = logs.filter((x) => x.rec.session);
+  const lifts = sessions.filter((x) => x.rec.session.workout !== 'rest' && x.rec.session.sets && Object.keys(x.rec.session.sets).length);
+  let vol = 0;
+  lifts.forEach((x) => {
+    const w = WORKOUTS[x.rec.session.workout];
+    if (!w) return;
+    w.ex.forEach((ex) => {
+      if (ex.unit === 'sec') return;
+      (x.rec.session.sets[ex.id] || []).forEach((q) => { if (q && q.kg != null && q.reps != null) vol += q.kg * q.reps; });
+    });
+  });
+  const dates = {};
+  sessions.forEach((x) => { dates[x.date] = true; });
+  let streak = 0, c = midnight(new Date());
+  if (!dates[iso(c)]) c = addDays(c, -1);
+  while (dates[iso(c)]) { streak++; c = addDays(c, -1); }
+  const walks = logs.filter((x) => x.rec.walk).length;
+
+  let h = '<div class="stack" style="gap:8px"><span class="eyebrow">YOUR PROGRESS</span><h1 style="text-align:left">Stats</h1></div>';
+
+  h += '<div class="card stack"><div class="row" style="align-items:flex-end"><div><div class="mono small dim">WEIGHT TREND</div>';
+  if (ws.length) {
+    const first = ws[0], lastW = ws[ws.length - 1], dl = lastW.w - first.w;
+    h += '<div class="mono lime b" style="font-size:34px;line-height:1.1">' + r1(lastW.w) + '<span class="dim" style="font-size:15px"> kg</span></div></div>';
+    h += '<div class="mono" style="text-align:right">' + (ws.length > 1 ? '<div style="font-size:14px;font-weight:700">' + (dl > 0 ? '+' : dl < 0 ? '−' : '') + r1(Math.abs(dl)) + ' kg</div><div class="small dim">SINCE ' + lbl(first.d) + '</div>' : '<div class="small dim">1 WEIGH-IN</div>') + '</div></div>';
+  } else {
+    h += '<div class="mono lime b" style="font-size:34px;line-height:1.1">—</div></div><div></div></div>';
+  }
+  h += weightChart(ws);
+  if (ws.length > 1) h += '<div class="row mono small dim"><span>' + lbl(ws[0].d) + '</span><span>' + lbl(ws[ws.length - 1].d) + '</span></div><div class="legend"><span><i style="width:14px;height:3px;background:#c6ff3d;display:inline-block"></i>7-DAY AVG</span><span><i style="width:14px;height:2px;background:#6c7388;display:inline-block"></i>DAILY</span></div>';
+  h += '</div>';
+
+  h += '<div class="tiles">' +
+    '<div class="card tile"><div class="k">WORKOUTS</div><div class="v">' + lifts.length + '</div></div>' +
+    '<div class="card tile"><div class="k">DAY STREAK</div><div class="v">' + streak + '</div></div>' +
+    '<div class="card tile"><div class="k">VOLUME LIFTED</div><div class="v">' + (vol >= 1000 ? r1(vol / 1000) + '<span> t</span>' : Math.round(vol) + '<span> kg</span>') + '</div></div>' +
+    '<div class="card tile"><div class="k">INCLINE WALKS</div><div class="v">' + walks + '</div></div></div>';
+
+  const scans = load('scans', []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  h += '<div class="card stack"><div class="row"><span style="font-size:16px;font-weight:600">Scan log</span><button class="ghost" type="button" data-act="scantoggle">' + (S.scanOpen ? 'Cancel' : 'Add scan') + '</button></div>';
+  if (S.scanOpen) {
+    h += '<label class="field">DATE<input id="scDate" type="date" value="' + iso(midnight(new Date())) + '"></label>';
+    h += '<div class="tiles"><label class="field">BODY FAT %<input id="scBf" type="number" inputmode="decimal" step="0.1" placeholder="0.0"></label><label class="field">MUSCLE KG<input id="scMu" type="number" inputmode="decimal" step="0.1" placeholder="0.0"></label></div>';
+    h += '<button class="solid" type="button" data-act="scansave">Save scan</button>';
+  }
+  if (!scans.length) h += '<div class="scan dim">No scans logged yet.</div>';
+  scans.slice().reverse().forEach((s) => {
+    const idx = scans.indexOf(s), pv = idx > 0 ? scans[idx - 1] : null;
+    let dtxt = '';
+    if (pv) {
+      const db = s.bf - pv.bf, dm = s.muscle - pv.muscle;
+      dtxt = '<div class="small dim" style="margin-top:4px">' + (db > 0 ? '+' : db < 0 ? '−' : '') + r1(Math.abs(db)) + '% fat · ' + (dm > 0 ? '+' : dm < 0 ? '−' : '') + r1(Math.abs(dm)) + ' kg muscle vs ' + lbl(parse(pv.date)) + '</div>';
+    }
+    h += '<div class="scan"><div class="row"><span class="dim">' + lbl(parse(s.date)) + '</span><span>' + r1(s.bf) + '% fat</span><span>' + r1(s.muscle) + ' kg</span><button type="button" data-act="scandel" data-id="' + s.id + '" aria-label="Delete scan from ' + lbl(parse(s.date)) + '">Remove</button></div>' + dtxt + '</div>';
+  });
+  h += '</div>';
+
+  const meta = load('meta', {});
+  h += '<div class="card stack"><div class="row"><div><div style="font-size:15px;font-weight:600">Back up my data</div><div class="mono small dim" style="margin-top:3px">' + (meta.lastBackup ? 'LAST BACKUP ' + lbl(new Date(meta.lastBackup)) : 'NEVER BACKED UP') + '</div></div><button class="solid" type="button" data-act="export">Export</button></div>';
+  h += '<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><div class="mono small dim">RESTORE FROM A BACKUP FILE</div><button class="ghost" type="button" data-act="import">Import</button></div></div>';
+
+  $('statsBody').innerHTML = h;
+}
+
+/* ---------- Backup ---------- */
+async function doExport() {
+  const data = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(PFX) === 0) data[k.slice(PFX.length)] = JSON.parse(localStorage.getItem(k));
+    }
+  } catch (e) {}
+  const payload = JSON.stringify({ app: 'volt-tracker', v: 1, exportedAt: new Date().toISOString(), data: data }, null, 1);
+  const name = 'volt-backup-' + iso(new Date()) + '.json';
+  let done = false;
+  try {
+    const f = new File([payload], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Volt backup' }); done = true; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (!done) {
+    const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const m = load('meta', {}); m.lastBackup = new Date().toISOString(); save('meta', m);
+  renderStats();
+}
+function doImport(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result);
+      if (!j || j.app !== 'volt-tracker' || !j.data) throw new Error('bad');
+      const n = Object.keys(j.data).filter((k) => k.indexOf('log:') === 0).length;
+      if (!confirm('Restore ' + n + ' logged days from this backup? Entries for the same dates will be overwritten.')) return;
+      Object.keys(j.data).forEach((k) => { save(k, j.data[k]); });
+      loadCur(); renderTrain(); renderStats();
+      alert('Backup restored.');
+    } catch (e) { alert('That file is not a Volt backup.'); }
+  };
+  rd.readAsText(file);
+}
+
+/* ---------- Events ---------- */
+$('trainBody').addEventListener('click', (e) => {
+  const st = e.target.closest('[data-step]');
+  if (st && !st.disabled) {
+    S.view = addDays(S.view, +st.dataset.step);
+    loadCur(); renderTrain(); return;
+  }
+  const tg = e.target.closest('[data-toggle]');
+  if (tg) { const k = +tg.dataset.toggle; S.open[k] = !S.open[k]; renderTrain(); }
+});
+$('trainBody').addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.ex) return;
+  const id = el.dataset.ex, i = +el.dataset.i, f = el.dataset.f;
+  const arr = S.cur.sets[id] || (S.cur.sets[id] = []);
+  while (arr.length <= i) arr.push({});
+  const v = num(el.value);
+  if (v === null) delete arr[i][f]; else arr[i][f] = v;
+  persistDraft();
+  const ex = WORKOUTS[S.cur.workout].ex.filter((x) => x.id === id)[0];
+  const cEl = document.querySelector('[data-count="' + id + '"]');
+  if (ex && cEl) cEl.textContent = doneCount(ex) + '/' + ex.sets;
+});
+$('trainBody').addEventListener('change', (e) => {
+  const el = e.target, di = iso(S.view);
+  if (el.id === 'sel') { S.cur.workout = el.value; S.open = { 0: true }; persistDraft(); renderTrain(); }
+  else if (el.id === 'wt') { const v = num(el.value); updateRec(di, (r) => { if (v === null) delete r.weight; else r.weight = v; }); renderStats(); }
+  else if (el.id === 'walk') { updateRec(di, (r) => { if (el.checked) r.walk = true; else delete r.walk; }); renderStats(); }
+});
+$('saveBtn').addEventListener('click', saveWorkout);
+
+$('statsBody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'scantoggle') { S.scanOpen = !S.scanOpen; renderStats(); }
+  else if (a === 'scansave') {
+    const date = $('scDate').value, bf = num($('scBf').value), mu = num($('scMu').value);
+    if (!date || bf === null || mu === null || bf <= 0 || mu <= 0) { alert('Enter the date, body fat % and muscle mass.'); return; }
+    const sc = load('scans', []); sc.push({ id: Date.now(), date: date, bf: bf, muscle: mu }); save('scans', sc);
+    S.scanOpen = false; renderStats();
+  }
+  else if (a === 'scandel') {
+    if (!confirm('Remove this scan?')) return;
+    save('scans', load('scans', []).filter((s) => String(s.id) !== b.dataset.id)); renderStats();
+  }
+  else if (a === 'export') doExport();
+  else if (a === 'import') $('importFile').click();
+});
+$('importFile').addEventListener('change', (e) => { if (e.target.files[0]) doImport(e.target.files[0]); e.target.value = ''; });
+
+function setTab(t) {
+  S.tab = t;
+  $('viewTrain').hidden = t !== 'train';
+  $('viewStats').hidden = t !== 'stats';
+  $('saveBar').hidden = t !== 'train';
+  $('tabTrain').setAttribute('aria-current', t === 'train' ? 'page' : 'false');
+  $('tabStats').setAttribute('aria-current', t === 'stats' ? 'page' : 'false');
+  if (t === 'train') renderTrain(); else renderStats();
+}
+document.querySelectorAll('nav [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const t = midnight(new Date());
+  if (iso(t) !== iso(S.today)) { S.today = t; S.view = t; loadCur(); }
+  if (S.tab === 'train') renderTrain(); else renderStats();
+});
+
+/* ---------- Init ---------- */
+try { localStorage.setItem(PFX + 'probe', '1'); localStorage.removeItem(PFX + 'probe'); } catch (e) { storageOk = false; }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+loadCur();
+renderTrain();
+renderStats();
+})();
+</script>
+</body>
+</html>
