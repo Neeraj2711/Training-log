@@ -411,6 +411,8 @@ function renderTrain() {
   let h = '';
   h += '<div class="stack" style="gap:8px"><div class="row mono small"><span class="lime b">' + head + '</span><span class="dim">' + lbl(START) + ' → ' + lbl(END) + '</span></div>';
   h += '<div class="datebar"><button class="step" type="button" data-step="-1" aria-label="Previous day"' + (canBack ? '' : ' disabled') + '>‹</button><h1>' + WD[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + '</h1><button class="step" type="button" data-step="1" aria-label="Next day"' + (canFwd ? '' : ' disabled') + '>›</button></div>';
+  const ago = diff(S.today, d);
+  h += '<div class="mono small ' + (ago ? '' : 'lime ') + 'b" style="text-align:center">' + (ago === 0 ? 'LOGGING FOR TODAY' : ago === 1 ? 'LOGGING FOR YESTERDAY' : 'LOGGING FOR ' + ago + ' DAYS AGO') + '</div>';
   h += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>';
   h += '<p class="quote"><span class="lime">&gt;</span> ' + esc(QUOTES[qi]) + '</p>';
 
@@ -483,6 +485,11 @@ function saveWorkout() {
     });
     if (!any) { flash('LOG AT LEAST ONE SET FIRST'); return; }
     session = { workout: w, sets: sets, savedAt: new Date().toISOString() };
+  }
+  const prev = load('log:' + di, {}).session;
+  if (prev && prev.workout !== w) {
+    const nm = (k) => (k === 'rest' ? 'Rest day' : WORKOUTS[k].name);
+    if (!confirm(nm(prev.workout) + ' is already saved for ' + lbl(S.view) + '. Replace it with ' + nm(w) + '? (Each day holds one workout. Use the arrows to log another day.)')) return;
   }
   updateRec(di, (r) => { r.session = session; });
   del('draft:' + di);
@@ -682,12 +689,15 @@ function setTab(t) {
 }
 document.querySelectorAll('nav [data-tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-document.addEventListener('visibilitychange', () => {
+function resume() {
   if (document.visibilityState !== 'visible') return;
   const t = midnight(new Date());
   if (iso(t) !== iso(S.today)) { S.today = t; S.view = t < START ? START : t; loadCur(); }
   if (S.tab === 'train') renderTrain(); else renderStats();
-});
+}
+document.addEventListener('visibilitychange', resume);
+window.addEventListener('pageshow', resume);
+window.addEventListener('focus', resume);
 
 /* ---------- Init ---------- */
 try { localStorage.setItem(PFX + 'probe', '1'); localStorage.removeItem(PFX + 'probe'); } catch (e) { storageOk = false; }
