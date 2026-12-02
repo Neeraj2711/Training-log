@@ -35,8 +35,8 @@ h1{margin:0;font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em;t
 .eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--lime)}
 .title{font-weight:700;font-size:30px;line-height:1.1;text-transform:uppercase;letter-spacing:-.01em}
 label.field{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--dim)}
-select,input[type=number],input[type=date]{height:46px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:0 12px;font-size:16px;font-family:'Space Grotesk',system-ui,sans-serif;color-scheme:dark;width:100%}
-input[type=number]{text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace}
+select,input[type=number],input[type=text],input[type=date]{height:46px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:0 12px;font-size:16px;font-family:'Space Grotesk',system-ui,sans-serif;color-scheme:dark;width:100%}
+input[type=number],input[type=text]{text-align:center;font-family:'JetBrains Mono',ui-monospace,monospace}
 input::placeholder{color:#555b6e}
 .wt{width:92px;text-align:right;color:var(--lime);font-weight:700;font-size:17px}
 .exh{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;color:inherit;font-family:inherit;text-align:left;padding:0}
@@ -77,7 +77,7 @@ nav button[aria-current=page]{color:var(--lime);border-top-color:var(--lime)}
   .title{font-size:36px}
   .eyebrow,.small,.hint,.last,label.field,.tile .k,.legend{font-size:12px}
   .exh{min-height:52px}.exh .nm{font-size:18px}.tgt{font-size:13px}
-  select,input[type=number],input[type=date]{height:52px}
+  select,input[type=number],input[type=text],input[type=date]{height:52px}
   .set{gap:10px;margin-bottom:8px}.set .n{font-size:13px}
   .check{min-height:52px;font-size:16px}
   .step{width:50px;height:50px}
@@ -420,7 +420,7 @@ function renderTrain() {
   h += '</div>';
 
   h += '<div class="card row"><label for="wt" style="display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:600">Weight today<span class="mono dim" style="font-size:11px;font-weight:400">' + (prevW ? 'PREV ' + r1(prevW.rec.weight) + ' KG · ' + lbl(parse(prevW.date)) : 'FIRST WEIGH-IN') + '</span></label>';
-  h += '<div class="row" style="gap:8px"><input id="wt" class="wt" type="number" inputmode="decimal" step="0.1" placeholder="0.0" value="' + (rec.weight != null ? rec.weight : '') + '"><span class="mono dim" style="font-size:13px">kg</span></div></div>';
+  h += '<div class="row" style="gap:8px"><input id="wt" class="wt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0" value="' + (rec.weight != null ? rec.weight : '') + '"><span class="mono dim" style="font-size:13px">kg</span></div></div>';
 
   if (w === 'rest') {
     h += '<div class="card"><div class="eyebrow">REST DAY</div><p style="margin:6px 0 0;font-size:15px;line-height:1.5">Recovery is part of the plan. Easy walk, stretching or mobility only. Tap the button below to log it so your streak stays alive.</p></div>';
@@ -439,7 +439,7 @@ function renderTrain() {
           if (unit) {
             h += '<input class="wide" type="number" inputmode="numeric" placeholder="' + (lp.reps != null ? lp.reps : 'sec') + '" aria-label="Set ' + (i + 1) + ' seconds" data-ex="' + ex.id + '" data-i="' + i + '" data-f="reps" value="' + (cur.reps != null ? cur.reps : '') + '">';
           } else {
-            h += '<input type="number" inputmode="decimal" step="0.5" placeholder="' + (lp.kg != null ? lp.kg : 'kg') + '" aria-label="Set ' + (i + 1) + ' weight in kilograms" data-ex="' + ex.id + '" data-i="' + i + '" data-f="kg" value="' + (cur.kg != null ? cur.kg : '') + '">';
+            h += '<input type="text" inputmode="decimal" autocomplete="off" placeholder="' + (lp.kg != null ? lp.kg : 'kg') + '" aria-label="Set ' + (i + 1) + ' weight in kilograms" data-ex="' + ex.id + '" data-i="' + i + '" data-f="kg" value="' + (cur.kg != null ? cur.kg : '') + '">';
             h += '<input type="number" inputmode="numeric" placeholder="' + (lp.reps != null ? lp.reps : 'reps') + '" aria-label="Set ' + (i + 1) + ' reps" data-ex="' + ex.id + '" data-i="' + i + '" data-f="reps" value="' + (cur.reps != null ? cur.reps : '') + '">';
           }
           h += '</div>';
@@ -557,7 +557,7 @@ function renderStats() {
   h += '<div class="card stack"><div class="row"><span style="font-size:16px;font-weight:600">Scan log</span><button class="ghost" type="button" data-act="scantoggle">' + (S.scanOpen ? 'Cancel' : 'Add scan') + '</button></div>';
   if (S.scanOpen) {
     h += '<label class="field">DATE<input id="scDate" type="date" value="' + iso(midnight(new Date())) + '"></label>';
-    h += '<div class="tiles"><label class="field">BODY FAT %<input id="scBf" type="number" inputmode="decimal" step="0.1" placeholder="0.0"></label><label class="field">MUSCLE KG<input id="scMu" type="number" inputmode="decimal" step="0.1" placeholder="0.0"></label></div>';
+    h += '<div class="tiles"><label class="field">BODY FAT %<input id="scBf" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"></label><label class="field">MUSCLE KG<input id="scMu" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"></label></div>';
     h += '<button class="solid" type="button" data-act="scansave">Save scan</button>';
   }
   if (!scans.length) h += '<div class="scan dim">No scans logged yet.</div>';
